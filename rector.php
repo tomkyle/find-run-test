@@ -13,8 +13,7 @@ return RectorConfig::configure()
     ->withPreparedSets(
         deadCode: true,
         codeQuality: true,
-        codingStyle: true,
-        naming: true,
+        codingStyle: true
     )
     ->withAttributesSets()
     ;
