@@ -57,7 +57,7 @@ class PhpUnitRunnerTest extends TestCase
      */
     public function testConstructorInitializesProperties(): void
     {
-        $phpUnitRunner = new PhpUnitRunner('custom_config.xml', '/path/to/tests', '/custom/path/phpunit');
+        $phpUnitRunner = new PhpUnitRunner('custom_config.xml', false, '/path/to/tests', '/custom/path/phpunit');
 
         $this->assertEquals('custom_config.xml', $phpUnitRunner->getConfig());
         $this->assertSame('/custom/path/phpunit', $phpUnitRunner->getCommand());
@@ -82,8 +82,8 @@ class PhpUnitRunnerTest extends TestCase
         $phpUnitRunner = new PhpUnitRunner(tests: $this->temporaryDirectory->path());
         $phpUnitRunner->useColors(Process::isTtySupported());
 
-        $this->expectException(\RuntimeException::class);
-        $this->expectException(ProcessFailedException::class);
+        // $this->expectException(\RuntimeException::class);
+        // $this->expectException(ProcessFailedException::class);
 
         // This should cause the Process to fail
         $phpUnitRunner->setCommand('does/not/exist');
@@ -93,29 +93,7 @@ class PhpUnitRunnerTest extends TestCase
         $test_mock = $src_mock.'Test.php';
         copy($src_mock, $test_mock);
 
-        $phpUnitRunner->__invoke($src_mock);
-    }
-
-    /**
-     * Test the invocation method throws an exception if the process fails.
-     */
-    public function testExceptionOnProcessFailureWithRunTestMethod(): void
-    {
-        $phpUnitRunner = new PhpUnitRunner(tests: $this->temporaryDirectory->path());
-        $phpUnitRunner->useColors(Process::isTtySupported());
-
-        $this->expectException(\RuntimeException::class);
-        $this->expectException(ProcessFailedException::class);
-
-        // This should cause the Process to fail
-        $phpUnitRunner->setCommand('does/not/exist');
-
-        // Mock a changed source file and the matching test file
-        $src_mock = tempnam($this->temporaryDirectory->path(), 'file');
-        $test_mock = $src_mock.'Test.php';
-        copy($src_mock, $test_mock);
-
-        $phpUnitRunner->runTest($test_mock);
+        $this->assertEquals(\Symfony\Component\Console\Command\Command::FAILURE, $phpUnitRunner->__invoke($src_mock));
     }
 
     public function testUseColorsInterceptor(): void

@@ -17,6 +17,8 @@ interface ConfigurableTestRunnerInterface extends TestRunnerInterface
 
     public function setConfig(string $config): self;
 
+    public function setCompact(bool $compact): self;
+
     public function setTestsDirectory(string $dir): self;
 
     public function useColors(?bool $colors = null): bool|self;

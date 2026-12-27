@@ -30,6 +30,7 @@ $tests_dir = $root_path . '/tests';
 (new SingleCommandApplication())
 ->addArgument('file', InputArgument::REQUIRED, 'The PHP class file to test')
 ->addOption('config', 'c', InputOption::VALUE_REQUIRED, 'The PhpUnit configuration file to use')
+->addOption('compact', null, InputOption::VALUE_NONE, 'Compact PhpUnit output')
 ->setCode( new SymfonyConsoleWrapper(new PhpUnitRunner(tests: $tests_dir)))
 ->run();
 

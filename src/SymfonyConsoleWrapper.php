@@ -27,6 +27,11 @@ class SymfonyConsoleWrapper
                 $this->testRunner->setConfig($config);
             }
 
+            $compact = $input->getOption('compact');
+            if ($compact) {
+                $this->testRunner->setCompact($compact);
+            }
+
             $colors = Process::isTtySupported();
             $this->testRunner->useColors($colors);
         }

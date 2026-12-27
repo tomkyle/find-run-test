@@ -38,13 +38,20 @@ class PhpUnitRunner implements ConfigurableTestRunnerInterface
     public $use_colors = true;
 
     /**
+     * @var bool
+     */
+    public $compact = false;
+
+    /**
      * @param null|string $config  Optional: Custom PhpUnit config file
+     * @param bool $compact Optional: Compact PhpUnit output
      * @param null|string $tests   Optional: Tests directory, default: current work dir
      * @param null|string $command Optional: Path to PhpUnit executable
      */
-    public function __construct(?string $config = null, ?string $tests = null, ?string $command = null)
+    public function __construct(?string $config = null, bool $compact = false, ?string $tests = null, ?string $command = null)
     {
         $this->phpunit_config = $config;
+        $this->compact = $compact;
         $this->setTestsDirectory(($tests ?: getcwd()) ?: '.');
         $this->setCommand($command ?: $this->phpunit_cmd);
     }
@@ -74,16 +81,23 @@ class PhpUnitRunner implements ConfigurableTestRunnerInterface
             ? "\033[33m".$msg."\033[0m".PHP_EOL
             : $msg.PHP_EOL;
 
-            return 0;
+            return \Symfony\Component\Console\Command\Command::SUCCESS;
         }
 
-        // Execute any found Unit tests
-        foreach ($finder as $file) {
-            $current_test = pathinfo($file, \PATHINFO_FILENAME);
-            $this->runTest($current_test);
+        try {
+
+            // Execute any found Unit tests
+            foreach ($finder as $file) {
+                $current_test = pathinfo($file, \PATHINFO_FILENAME);
+                $this->runTest($current_test);
+            }
+            return \Symfony\Component\Console\Command\Command::SUCCESS;
+
+        }
+        catch (ProcessFailedException) {
+            return \Symfony\Component\Console\Command\Command::FAILURE;
         }
 
-        return 0;
     }
 
     /**
@@ -100,6 +114,7 @@ class PhpUnitRunner implements ConfigurableTestRunnerInterface
             $this->phpunit_cmd,
             $this->phpunit_config ? '--configuration' : null,
             $this->phpunit_config ?: null,
+            $this->compact ? '--compact' : null,
             // '--no-logging',
             '--no-coverage',
             '--filter',
@@ -173,6 +188,17 @@ class PhpUnitRunner implements ConfigurableTestRunnerInterface
     public function setConfig(string $config): self
     {
         $this->phpunit_config = $config;
+
+        return $this;
+    }
+
+    /**
+     * Sets the compact mode for PhpUnit output.
+     */
+    #[\Override]
+    public function setCompact(bool $compact): self
+    {
+        $this->compact = $compact;
 
         return $this;
     }
